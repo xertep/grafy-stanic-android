@@ -372,12 +372,10 @@ class GraphImage(Image):
         elif self.zoomed:
             dx = (touch.x-old[0]) / max(1, self.width)
             dy = (touch.y-old[1]) / max(1, self.height)
-            x0, x1 = axis.get_xlim(); y0, y1 = axis.get_ylim()
-            spanx, spany = x1-x0, y1-y0
             for a in self.axes:
                 ax0, ax1 = a.get_xlim(); ay0, ay1 = a.get_ylim()
-                a.set_xlim(ax0 - dx*spanx, ax1 - dx*spanx)
-                a.set_ylim(ay0 - dy*spany, ay1 - dy*spany)
+                a.set_xlim(ax0 - dx*(ax1-ax0), ax1 - dx*(ax1-ax0))
+                a.set_ylim(ay0 - dy*(ay1-ay0), ay1 - dy*(ay1-ay0))
             self._render()
         return True
 
@@ -539,12 +537,12 @@ class MainUI(BoxLayout):
         region = self.region_picker.text
         element = REGION_MEASUREMENTS[self.measure_picker.text]
         names = REGIONS[region]["full"] + (REGIONS[region]["precip_only"] if element == "SRA10M" else [])
-        candidates = {}
-        for full, info in self.metadata.items():
-            candidates.setdefault(full.split(" (")[0].casefold(), (full, info))
+        candidates = [(full, full.split(" (")[0].casefold(), info) for full, info in self.metadata.items()]
         jobs = []
         for partial_name in names:
-            match = next(((full, info) for clean, (full, info) in candidates.items() if clean == partial_name.casefold()), None)
+            match = next(((full, info) for full, clean, info in candidates if clean == partial_name.casefold()), None)
+            if match is None:
+                match = next(((full, info) for full, clean, info in candidates if partial_name.casefold() in clean), None)
             if match: jobs.append((partial_name, match[1]))
             else: jobs.append((partial_name, None))
         days = _days_for_last_three_local_dates()
