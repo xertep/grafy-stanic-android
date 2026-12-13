@@ -584,15 +584,22 @@ class MainUI(BoxLayout):
         graph_end = max(all_times)
         wrap = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(2))
         wrap.bind(minimum_height=wrap.setter("height"))
-        header = Label(text="[b]Stanice                         Dnes (mm)     Včera (mm)[/b]", markup=True, size_hint_y=None, height=dp(28), halign="left")
-        header.bind(size=lambda o, s: setattr(o, "text_size", s)); wrap.add_widget(header)
+        header = BoxLayout(size_hint_y=None, height=dp(28), spacing=dp(3))
+        for caption, width in (("[b]Stanice[/b]", .60), ("[b]Dnes (mm)[/b]", .20), ("[b]Včera (mm)[/b]", .20)):
+            cell = Label(text=caption, markup=True, size_hint_x=width, halign="left" if width == .60 else "center", valign="middle")
+            cell.bind(size=lambda o, s: setattr(o, "text_size", s)); header.add_widget(cell)
+        wrap.add_widget(header)
         for name, points in raw.items():
             yesterday = [v for dt, v in points if yesterday_start <= dt < today_start]
             today = [v for dt, v in points if today_start <= dt <= graph_end]
             a = f"{sum(today):.1f}" if today else "—"
             b = f"{sum(yesterday):.1f}" if yesterday else "—"
-            row = Label(text=f"{name}     {a}     {b}", size_hint_y=None, height=dp(25), halign="left", shorten=True, shorten_from="right")
-            row.bind(size=lambda o, s: setattr(o, "text_size", s)); wrap.add_widget(row)
+            row = BoxLayout(size_hint_y=None, height=dp(27), spacing=dp(3))
+            cells = ((name, .60, "left"), (a, .20, "center"), (b, .20, "center"))
+            for value, width, align in cells:
+                cell = Label(text=value, size_hint_x=width, halign=align, valign="middle", shorten=(width == .60), shorten_from="right")
+                cell.bind(size=lambda o, s: setattr(o, "text_size", s)); row.add_widget(cell)
+            wrap.add_widget(row)
         scroll = ScrollView(size_hint_y=.20, do_scroll_x=False)
         scroll.add_widget(wrap)
         self.summary_scroll = scroll
