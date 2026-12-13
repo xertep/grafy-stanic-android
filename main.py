@@ -432,13 +432,13 @@ class MainUI(BoxLayout):
         self.metadata = {}
         self.busy = False
         self._status("Stahuji seznam stanic…")
-        self.tabs = TabbedPanel(do_default_tab=False, tab_width=dp(110), size_hint_y=None, height=dp(46))
+        self.tabs = TabbedPanel(do_default_tab=False, tab_width=dp(110), size_hint_y=.28)
         self.add_widget(self.tabs)
         self.station_tab = TabbedPanelItem(text="Stanice")
         self.region_tab = TabbedPanelItem(text="Kraje")
         self.tabs.add_widget(self.station_tab); self.tabs.add_widget(self.region_tab)
         self._build_station_tab(); self._build_region_tab()
-        self.graph = GraphImage(size_hint_y=.82)
+        self.graph = GraphImage(size_hint_y=.67)
         self.add_widget(self.graph)
         self.reset_button = Button(text="Obnovit přiblížení", size_hint_y=None, height=dp(46))
         self.reset_button.bind(on_release=lambda *_: self.graph.reset_zoom())
@@ -572,7 +572,7 @@ class MainUI(BoxLayout):
             self.remove_widget(self.summary_scroll)
         self.summary_scroll = None
         if hasattr(self, "graph"):
-            self.graph.size_hint_y = .82
+            self.graph.size_hint_y = .67
 
     def _show_precip_summary(self, raw):
         self._clear_summary()
@@ -593,10 +593,10 @@ class MainUI(BoxLayout):
             b = f"{sum(yesterday):.1f}" if yesterday else "—"
             row = Label(text=f"{name}     {a}     {b}", size_hint_y=None, height=dp(25), halign="left", shorten=True, shorten_from="right")
             row.bind(size=lambda o, s: setattr(o, "text_size", s)); wrap.add_widget(row)
-        scroll = ScrollView(size_hint_y=.25, do_scroll_x=False)
+        scroll = ScrollView(size_hint_y=.20, do_scroll_x=False)
         scroll.add_widget(wrap)
         self.summary_scroll = scroll
-        self.graph.size_hint_y = .57
+        self.graph.size_hint_y = .47
         self.add_widget(scroll, index=2)
 
 
