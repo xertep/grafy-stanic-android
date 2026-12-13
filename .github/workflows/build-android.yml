@@ -28,13 +28,14 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes autoconf automake autopoint build-essential cmake gettext git libffi-dev libltdl-dev libncurses5-dev libncursesw5-dev libssl-dev libtool libtinfo6 pkg-config unzip zip zlib1g-dev
+          sudo apt-get install --yes autoconf automake autopoint build-essential cmake gettext git libffi-dev libltdl-dev libncurses5-dev libncursesw5-dev libssl-dev libtool libtinfo6 pkg-config unzip zip zlib1g-dev xvfb
           python -m pip install --upgrade pip
           python -m pip install buildozer==1.5.0 setuptools cython==0.29.34
+          python -m pip install numpy matplotlib tzdata kivy==2.3.0
       - name: Run data and graph checks
         run: |
           python -m py_compile main.py tests/test_app.py
-          python -m unittest discover -s tests -v
+          xvfb-run -a python -m unittest discover -s tests -v
       - name: Build debug APK
         run: buildozer -v android debug
       - name: Upload APK and build log
